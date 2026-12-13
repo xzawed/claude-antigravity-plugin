@@ -9,14 +9,18 @@ on:
 permissions:
   contents: read
 
+# R2: cancel a superseded run of the same PR only. main pushes key off the commit
+# SHA, so each push keeps its own run (cancel-in-progress is false for push).
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build-and-test:
     name: Build & Test (${{ matrix.os }}, Node ${{ matrix.node }})
     runs-on: ${{ matrix.os }}
+    # R5: slowest cell is windows-latest Node 22, p90 1.7m / max 2.7m (n=18). 5m is ~3x p90.
+    timeout-minutes: 5
     strategy:
       fail-fast: false
       matrix:
@@ -126,6 +130,8 @@ jobs:
   docs-integrity:
     name: Docs & AGENTS.md Integrity
     runs-on: ubuntu-latest
+    # R5: p90 0.2m (n=18). Floor is 5m.
+    timeout-minutes: 5
 
     steps:
       - name: Checkout repository
