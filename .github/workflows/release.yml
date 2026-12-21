@@ -22,8 +22,9 @@ jobs:
   verify:
     name: Verify Release Artifacts & Gates (G1-G7)
     runs-on: ubuntu-latest
-    # R5: p90 0.7m (n=3 tag runs). Floor is 5m. This workflow is not cancelled (R2).
-    timeout-minutes: 5
+    # R5: p90 0.7m (n=3 tag runs). 10m, because publish-release waits on this job and a
+    # timeout here blocks the release. This workflow is not cancelled (R2).
+    timeout-minutes: 10
 
     steps:
       - name: Checkout repository
